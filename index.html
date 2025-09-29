@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meals</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar bg-body-tertiary">
+  <div class="container-fluid">
+    <a class="navbar-brand">Navbar</a>
+    <form class="d-flex" role="search" onsubmit="event.preventDefault(); fetchMeals(input.value)">
+      <input id="input" class="form-control me-2" type="search" placeholder="Search" aria-label="Search" />
+      <button class="btn btn-outline-success" type="submit">Search</button>
+    </form>
+  </div>
+</nav>
+
+<div id="result" class="container mt-3"></div>
+
+<script>
+const result = document.getElementById("result");
+
+// Fetch and display meals
+function fetchMeals(query) {
+  if (!query.trim()) return alert("Please enter a search term");
+  
+  result.innerHTML = `<p class="text-center">Loading...</p>`;
+
+  fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`)
+    .then(response => response.json())
+    .then(data => {
+      const meals = data.meals;
+      result.innerHTML = "";
+
+      if (!meals) {
+        result.innerHTML = `<p class="text-center text-danger fw-bold">No meals found!</p>`;
+        return;
+      }
+
+      meals.forEach(item => {
+        result.innerHTML += `
+          <div class="d-flex flex-wrap align-items-center border rounded p-3 mb-3">
+            <img src="${item.strMealThumb}" class="img-fluid rounded me-3" style="width:150px; height:100px; object-fit:cover;" alt="${item.strMeal}">
+            <div>
+              <h5 class="mb-1">Meal: ${item.strMeal}</h5>
+              <p class="mb-1">Category: ${item.strCategory}</p>
+              <p class="mb-0">Cuisine: ${item.strArea}</p>
+            </div>
+          </div>
+        `;
+      });
+    })
+    .catch(err => {
+      console.error("Error fetching API:", err);
+      result.innerHTML = `<p class="text-center text-danger">Failed to load meals. Please try again.</p>`;
+    });
+}
+
+// Load default meals
+fetchMeals("chicken");
+</script>
+</body>
+</html>
